@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나야</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나야">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F7F5F0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #F7F5F0; --card: #FFFFFF; --ink: #1F1E1B; --sub: #6B6862; --line: #E6E2D9;
+    --accent: #E2553F; --accent-soft: #FBE7E2; --ok: #2F7D5B; --ok-soft: #E1F1E8; --warn: #B7791F; --warn-soft: #FBF0DC;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px); max-width: 560px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -0.5px; }
+  .date { color: var(--sub); font-size: 14px; margin-top: 2px; }
+  .icon-btn { border: 0; background: transparent; font-size: 22px; padding: 6px; color: var(--sub); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 .count { color: var(--sub); font-weight: 500; font-size: 13px; }
+  .recorder { text-align: center; padding: 22px 16px 18px; }
+  #recBtn { width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--accent); color: #fff;
+    font-size: 42px; box-shadow: 0 8px 24px rgba(226,85,63,.35); transition: transform .15s; }
+  #recBtn:active { transform: scale(.96); }
+  #recBtn.recording { animation: pulse 1.2s infinite; background: #C23A25; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(226,85,63,.5); } 70% { box-shadow: 0 0 0 22px rgba(226,85,63,0); } 100% { box-shadow: 0 0 0 0 rgba(226,85,63,0); } }
+  #recHint { margin-top: 12px; color: var(--sub); font-size: 14px; min-height: 20px; }
+  .text-row { display: flex; gap: 8px; margin-top: 14px; }
+  .text-row textarea { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px;
+    resize: none; height: 44px; background: var(--bg); }
+  .btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 15px; font-weight: 600; background: var(--ink); color: #fff; }
+  .btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .4; }
+  ul.list { list-style: none; padding: 0; margin: 0; }
+  ul.list li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+  ul.list li:first-child { border-top: 0; padding-top: 2px; }
+  .time { color: var(--sub); font-variant-numeric: tabular-nums; min-width: 44px; font-size: 14px; padding-top: 1px; }
+  .check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: #fff; flex-shrink: 0; margin-top: 0; }
+  .check.done { background: var(--ok); border-color: var(--ok); }
+  .due { font-size: 12px; color: var(--sub); margin-left: 6px; }
+  .due.late { color: var(--accent); font-weight: 600; }
+  .due.today { color: var(--warn); font-weight: 600; }
+  .empty { color: var(--sub); font-size: 14px; }
+  .pending-item { padding: 10px 0; border-top: 1px solid var(--line); }
+  .pending-item:first-child { border-top: 0; padding-top: 0; }
+  .pending-title { font-size: 15px; margin-bottom: 8px; }
+  .pending-meta { color: var(--sub); font-size: 12px; margin-left: 4px; }
+  .choices { display: flex; gap: 6px; }
+  .choices button { flex: 1; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 0; font: inherit; font-size: 14px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 1px; }
+  .tag.schedule { background: #E3ECFB; color: #2C5BB8; }
+  .tag.task { background: var(--ok-soft); color: var(--ok); }
+  .tag.idea { background: var(--warn-soft); color: var(--warn); }
+  .tag.memo { background: #EEEBE5; color: var(--sub); }
+  .saved { font-size: 12px; color: var(--sub); margin-left: 4px; }
+  #result { display: none; border-color: var(--ink); }
+  #result .summary { font-size: 15px; margin-bottom: 8px; }
+  details summary { cursor: pointer; color: var(--sub); font-size: 13px; margin-top: 8px; }
+  .brief { white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; }
+  .toast.show { opacity: 1; }
+  #settings label { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
+  #settings input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; font-size: 15px; background: var(--bg); }
+  .hidden { display: none !important; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>나야</h1>
+    <div class="date" id="today"></div>
+  </div>
+  <div>
+    <button class="icon-btn" id="refreshBtn" aria-label="새로고침">↻</button>
+    <button class="icon-btn" id="settingsBtn" aria-label="설정">⚙︎</button>
+  </div>
+</header>
+
+<section class="card hidden" id="settings">
+  <h2>처음 설정</h2>
+  <div class="empty">Apps Script 웹 앱 주소와 스크립트 속성에 넣은 APP_PIN을 입력하세요. 이 폰에만 저장됩니다.</div>
+  <label for="urlInput">서버 주소 (https://script.google.com/macros/s/…/exec)</label>
+  <input id="urlInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label for="pinInput">비밀번호 (APP_PIN)</label>
+  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
+  <div style="display:flex; gap:8px; margin-top:14px;">
+    <button class="btn" id="saveSettings" style="flex:1">연결 확인 후 저장</button>
+    <button class="btn ghost" id="closeSettings">닫기</button>
+  </div>
+</section>
+
+<main id="main">
+  <section class="card recorder">
+    <button id="recBtn" aria-label="녹음">🎙</button>
+    <div id="recHint">눌러서 말하고, 다시 누르면 정리해요</div>
+    <div class="text-row">
+      <textarea id="textInput" placeholder="글로 남기기"></textarea>
+      <button class="btn" id="sendText">보내기</button>
+    </div>
+  </section>
+
+  <section class="card" id="result">
+    <h2>방금 정리한 기록 <button class="icon-btn" id="closeResult" style="font-size:16px">✕</button></h2>
+    <div class="summary" id="resultSummary"></div>
+    <ul class="list" id="resultItems"></ul>
+    <details><summary>받아쓴 원문</summary><div class="brief" id="resultTranscript"></div></details>
+  </section>
+
+  <section class="card" id="pendingCard">
+    <h2>확인 대기 <span class="count" id="pendingCount"></span></h2>
+    <div id="pendingList"></div>
+  </section>
+
+  <section class="card">
+    <h2>오늘 일정 <span class="count" id="eventCount"></span></h2>
+    <ul class="list" id="eventList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>할일 <span class="count" id="taskCount"></span></h2>
+    <ul class="list" id="taskList"></ul>
+  </section>
+
+  <section class="card" id="briefCard">
+    <h2>아침 브리핑 <span class="count" id="briefDate"></span></h2>
+    <div class="brief" id="briefText"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get url() { return localStorage.getItem('naya.url') || ''; },
+    get pin() { return localStorage.getItem('naya.pin') || ''; },
+    save(url, pin) { localStorage.setItem('naya.url', url); localStorage.setItem('naya.pin', pin); },
+  };
+  const MAX_SECONDS = 300;      // 한 번에 최대 5분
+  const TARGET_RATE = 16000;    // 음성 인식에 충분한 16kHz 모노로 줄여서 보낸다
+
+  /* ── 공통 ── */
+  function toast(msg, ms = 2600) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  async function api(action, body = {}, url = store.url, pin = store.pin) {
+    if (!url) throw new Error('서버 주소를 먼저 설정하세요.');
+    // text/plain 으로 보내야 브라우저 사전 확인(CORS preflight) 없이 Apps Script 에 바로 닿는다
+    const res = await fetch(url, { method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action, pin }, body)) });
+    let json;
+    try { json = await res.json(); } catch (e) { throw new Error('서버 응답을 읽지 못했어요. 배포 설정(액세스: 모든 사용자)을 확인하세요.'); }
+    if (!json.ok) throw new Error(json.error || '알 수 없는 오류');
+    return json.data;
+  }
+
+  /* ── 설정 ── */
+  function showSettings(show) {
+    $('settings').classList.toggle('hidden', !show);
+    $('main').classList.toggle('hidden', show && !store.url);
+    if (show) { $('urlInput').value = store.url; $('pinInput').value = store.pin; }
+  }
+  $('settingsBtn').onclick = () => showSettings($('settings').classList.contains('hidden'));
+  $('closeSettings').onclick = () => { if (store.url) showSettings(false); };
+  $('saveSettings').onclick = async () => {
+    const url = $('urlInput').value.trim(), pin = $('pinInput').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return toast('주소는 https://script.google.com/… /exec 형태여야 해요.');
+    $('saveSettings').disabled = true;
+    try {
+      await api('ping', {}, url, pin);
+      store.save(url, pin); showSettings(false); toast('연결됐어요.'); loadDashboard();
+    } catch (e) { toast(e.message, 4000); }
+    $('saveSettings').disabled = false;
+  };
+
+  /* ── 대시보드 ── */
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function renderToday() {
+    const d = new Date();
+    $('today').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`;
+  }
+
+  function renderPending(list) {
+    $('pendingCard').classList.toggle('hidden', !list.length);
+    $('pendingCount').textContent = list.length ? list.length + '건' : '';
+    $('pendingList').innerHTML = list.map(p => `
+      <div class="pending-item" data-id="${esc(p.id)}">
+        <div class="pending-title">${esc(p.title)}<span class="pending-meta">${esc([p.date, p.time].filter(Boolean).join(' ') || p.day.slice(5) + ' 기록')}</span></div>
+        <div class="choices">
+          <button data-choice="schedule">📅 일정</button>
+          <button data-choice="task">✅ 할일</button>
+          <button data-choice="memo">📝 메모</button>
+        </div>
+      </div>`).join('');
+  }
+  $('pendingList').onclick = async e => {
+    const b = e.target.closest('button[data-choice]'); if (!b) return;
+    const item = b.closest('.pending-item');
+    item.querySelectorAll('button').forEach(x => x.disabled = true);
+    try {
+      const r = await api('resolve', { id: item.dataset.id, choice: b.dataset.choice });
+      toast(r.result); loadDashboard();
+    } catch (err) { toast(err.message, 4000); item.querySelectorAll('button').forEach(x => x.disabled = false); }
+  };
+
+  function renderEvents(list) {
+    $('eventCount').textContent = list.length + '건';
+    $('eventList').innerHTML = list.length
+      ? list.map(ev => `<li><span class="time">${esc(ev.time)}</span><span>${esc(ev.title)}</span></li>`).join('')
+      : '<li class="empty">오늘 일정이 없어요.</li>';
+  }
+
+  function renderTasks(list, today) {
+    $('taskCount').textContent = list.length + '건';
+    $('taskList').innerHTML = list.length ? list.slice(0, 30).map(t => {
+      let due = '';
+      if (t.due) {
+        const cls = t.due < today ? 'late' : (t.due === today ? 'today' : '');
+        const txt = t.due < today ? '지남 ' + t.due.slice(5) : (t.due === today ? '오늘' : t.due.slice(5));
+        due = `<span class="due ${cls}">${txt}</span>`;
+      }
+      return `<li><button class="check" data-id="${esc(t.id)}" aria-label="완료"></button><span>${esc(t.title)}${due}</span></li>`;
+    }).join('') : '<li class="empty">남은 할일이 없어요.</li>';
+  }
+  $('taskList').onclick = async e => {
+    const b = e.target.closest('button.check'); if (!b) return;
+    b.classList.add('done'); b.disabled = true;
+    try { await api('completeTask', { id: b.dataset.id }); setTimeout(loadDashboard, 400); }
+    catch (err) { b.classList.remove('done'); b.disabled = false; toast(err.message, 4000); }
+  };
+
+  function renderBrief(brief) {
+    $('briefCard').classList.toggle('hidden', !brief);
+    if (!brief) return;
+    $('briefDate').textContent = brief.date.slice(5).replace('-', '/');
+    $('briefText').textContent = brief.text.split('\n').slice(2).join('\n'); // 제목 줄 제외
+  }
+
+  async function loadDashboard() {
+    if (!store.url) return;
+    $('refreshBtn').innerHTML = '<span class="spinner"></span>';
+    try {
+      const d = await api('dashboard');
+      renderPending(d.pending); renderEvents(d.events); renderTasks(d.tasks, d.today); renderBrief(d.briefing);
+    } catch (e) { toast(e.message, 4000); }
+    $('refreshBtn').textContent = '↻';
+  }
+  $('refreshBtn').onclick = loadDashboard;
+
+  /* ── 결과 표시 ── */
+  function showResult(r) {
+    $('result').style.display = 'block';
+    $('resultSummary').textContent = r.summary || '기록했어요.';
+    $('resultItems').innerHTML = (r.items || []).map(i =>
+      `<li><span><span class="tag ${esc(i.type)}">${esc(i.label)}</span>${esc(i.title)}` +
+      `${i.date ? ' · ' + esc(i.date.slice(5)) : ''}${i.time ? ' ' + esc(i.time) : ''}<span class="saved">→ ${esc(i.saved)}</span></span></li>`
+    ).join('') || '<li class="empty">메모로 저장했어요.</li>';
+    $('resultTranscript').textContent = r.transcript || '';
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('closeResult').onclick = () => { $('result').style.display = 'none'; };
+
+  async function sendRecord(body, hintEl) {
+    hintEl.innerHTML = '<span class="spinner"></span>정리하는 중… (10~30초)';
+    try {
+      const r = await api('record', Object.assign({ at: new Date().toISOString() }, body));
+      showResult(r); hintEl.textContent = '눌러서 말하고, 다시 누르면 정리해요';
+      loadDashboard();
+      return true;
+    } catch (e) {
+      hintEl.textContent = '실패: ' + e.message;
+      return false;
+    }
+  }
+
+  /* ── 글 보내기 ── */
+  $('sendText').onclick = async () => {
+    const text = $('textInput').value.trim(); if (!text) return;
+    $('sendText').disabled = true;
+    if (await sendRecord({ text }, $('recHint'))) $('textInput').value = '';
+    $('sendText').disabled = false;
+  };
+
+  /* ── 녹음 ── */
+  let rec = null, chunks = [], stream = null, timer = null, startedAt = 0;
+
+  function pickMime() {
+    const c = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+    return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  }
+
+  async function startRec() {
+    if (!store.url) { showSettings(true); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      $('recHint').textContent = '마이크 권한이 필요해요. 설정 > Safari > 마이크에서 허용해 주세요.';
+      return;
+    }
+    const mime = pickMime();
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = onStop;
+    rec.start();
+    startedAt = Date.now();
+    $('recBtn').classList.add('recording'); $('recBtn').textContent = '■';
+    timer = setInterval(() => {
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      $('recHint').textContent = `듣는 중 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · 다시 누르면 끝`;
+      if (s >= MAX_SECONDS) stopRec();
+    }, 250);
+  }
+
+  function stopRec() {
+    if (rec && rec.state !== 'inactive') rec.stop();
+    clearInterval(timer);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    $('recBtn').classList.remove('recording'); $('recBtn').textContent = '🎙';
+  }
+
+  async function onStop() {
+    const blob = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/mp4' });
+    if (Date.now() - startedAt < 800 || !blob.size) { $('recHint').textContent = '너무 짧아요. 다시 눌러 말해 주세요.'; return; }
+    $('recBtn').disabled = true;
+    $('recHint').innerHTML = '<span class="spinner"></span>음성 준비 중…';
+    let payload;
+    try {
+      payload = { audio: await toWavBase64(blob), mime: 'audio/wav' };
+    } catch (e) {
+      // 변환이 안 되면 원본 형식 그대로 보낸다
+      payload = { audio: await blobToBase64(blob), mime: blob.type.split(';')[0] || 'audio/mp4' };
+    }
+    await sendRecord(payload, $('recHint'));
+    $('recBtn').disabled = false;
+  }
+  $('recBtn').onclick = () => (rec && rec.state === 'recording') ? stopRec() : startRec();
+
+  /* ── 음성 → 16kHz 모노 WAV (Gemini 가 확실히 읽는 형식) ── */
+  async function toWavBase64(blob) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const data = await blob.arrayBuffer();
+    const audio = await new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail));
+    if (ctx.close) ctx.close();
+    // 모노로 합치기
+    const n = audio.length, chs = audio.numberOfChannels;
+    const mono = new Float32Array(n);
+    for (let c = 0; c < chs; c++) { const d = audio.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / chs; }
+    // 16kHz 로 줄이기 (구간 평균)
+    const ratio = audio.sampleRate / TARGET_RATE;
+    const outLen = Math.floor(n / ratio);
+    const pcm = new Int16Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const a = Math.floor(i * ratio), b = Math.min(n, Math.floor((i + 1) * ratio));
+      let sum = 0; for (let j = a; j < b; j++) sum += mono[j];
+      const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a)));
+      pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+    }
+    // WAV 헤더
+    const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, TARGET_RATE, true); dv.setUint32(28, TARGET_RATE * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+    new Int16Array(buf, 44).set(pcm);
+    return blobToBase64(new Blob([buf], { type: 'audio/wav' }));
+  }
+  async function blobToBase64(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  /* ── 시작 ── */
+  renderToday();
+  if (!store.url) showSettings(true); else loadDashboard();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderToday(); loadDashboard(); } });
+})();
+</script>
+</body>
+</html>
